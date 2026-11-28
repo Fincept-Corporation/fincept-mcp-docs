@@ -28,7 +28,7 @@ The [credits reference](/reference/toolsets/credits) lists every tool that can s
 
 Every MCP message counts as one request, including `tools/list` and discovery calls. Past the limit the server answers HTTP `429` with `Retry-After`; clients retry on their own.
 
-Fincept Scanner's requests to the market data source are also paced across the whole server. When that pace is reached, a scanner tool answers `busy` with `details.retry_after_s`, the seconds to wait; retrying sooner gets the same answer.
+Fincept Scanner's requests to the market data source are also paced across the whole server. When that pace is reached, a scanner tool answers `busy` with `error.retry_after_ms`, how long to wait; retrying sooner gets the same answer. Because that budget is shared by every account, each account also has its own hourly share of the scanner's per-symbol requests (bars and company fundamentals); past it those tools answer `busy` the same way. `scan_run` is not counted, and one screen returns fundamentals for up to 1,000 instruments as `columns`.
 
 ## Time limits
 
@@ -55,7 +55,7 @@ Fincept Scanner's requests to the market data source are also paced across the w
 | Fincept Scanner | 75 seconds; `scan_history` and `scan_returns` answer within about 45 seconds and continue in the next call |
 | Fincept Performance | 30 to 120 seconds; `perf_rolling` and `perf_bootstrap` 180 seconds, `perf_backtest_overfitting` 300 seconds |
 
-A call past its limit returns an error envelope with code `timeout`.
+A read past its limit returns an error envelope with code `timeout`; a tool that changes something returns `outcome_unknown`, because it may still complete (read the current state before acting again). For a call that may run longer than your client waits, start it with [`fincept_start_job`](/reference/gateway-tools#background-jobs) and read it with `fincept_job_status`.
 
 ## Result size
 

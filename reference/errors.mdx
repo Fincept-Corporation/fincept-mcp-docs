@@ -17,20 +17,23 @@ These stop a request before any tool runs. Clients handle most of them.
 
 ## Envelope errors
 
-A tool that runs but cannot answer returns an envelope with `status: "error"`, `isError: true` and one of these codes in `error.code`.
+A tool that runs but cannot answer returns an envelope with `status: "error"`, `isError: true` and one of these codes in `error.code`. `error.retryable` says whether sending the same call again can help, and `error.retry_after_ms` how long to wait first when that is known.
 
 | Code | Meaning |
 | --- | --- |
-| `validation_failed` | Arguments do not match the tool's schema, or a `$fincept` reference failed. The message names the field. |
+| `validation_failed` | Arguments do not match the tool's schema, or a `$fincept` reference failed. The message names the field. `details.signature` is the tool's arguments in one line, and for an argument the tool does not take, `details.unknown_arguments` gives its path, the nearest name (`did_you_mean`) and the names that place takes (`allowed`). |
 | `upgrade_required` | This tool, or an option of it, needs a feature or capability the plan does not include. |
 | `quota_exceeded` | A plan quota is reached, such as the number of watchlists or portfolios. |
 | `insufficient_credits` | Not enough credits for a paid tool. |
 | `spend_cap_reached` | The daily credit cap or the hourly cap for this action is reached. |
-| `not_found` | The item does not exist or belongs to another account, or a stored result expired. |
-| `timeout` | The call ran past its time limit. |
-| `busy` | The Fincept engine behind the tool (Stats, Forecast, Volatility, Pricing or any other) has no free worker, or Fincept Scanner is pacing its requests to the market data source. Retry after `details.retry_after_s` seconds when given, else in a few seconds. |
+| `not_found` | The item does not exist or belongs to another account, a stored result expired, a tool name is not in the catalog, or the data source holds nothing of that kind for the instrument (company fundamentals for an index, a currency pair or a crypto asset). Not retryable. |
+| `timeout` | A read ran past its time limit. Retryable; ask for less at once, or start it with `fincept_start_job` and read it with `fincept_job_status`. |
+| `outcome_unknown` | A tool that changes something ran past its time limit and may still complete. Not retryable: read the current state before acting again. |
+| `cancelled` | The call was stopped because the client gave up on it. |
+| `too_large` | The answer is larger than the server hands on. Ask for less at once: a smaller limit, a shorter range, fewer items. |
+| `busy` | The Fincept engine behind the tool (Stats, Forecast, Volatility, Pricing or any other) has no free worker, Fincept Scanner is pacing its requests to the market data source, or the account has used its share of the scanner's company-data and price-history requests for the hour. Retryable after `retry_after_ms`. |
 | `model_failed` | An engine computation (a model fit, an optimisation, a forecast) failed on this data. The hint suggests what to change. |
-| `unavailable` | A Fincept service could not be reached. Retry later. |
+| `unavailable` | A Fincept service could not be reached. Retryable. |
 
 Other codes come straight from the service that refused, with a `message` and often a `hint`; agents should read and relay them.
 

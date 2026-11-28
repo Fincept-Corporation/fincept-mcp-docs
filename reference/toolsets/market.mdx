@@ -10,7 +10,7 @@ Toolset `market`: 15 tools. List them all with `?toolsets=market`, or let the ag
 | Tool | What it does | Type |
 | --- | --- | --- |
 | `market_search_instruments` | Search the instrument universe by ticker, name or ISIN. | Read, core |
-| `market_query_universe` | Every instrument matching a filter (country, exchanges, type, sector, market-cap band, index membership, metrics), 500 rows per page with `next_offset` for the rest. Use it for complete listings such as all NSE stocks. | Read, core |
+| `market_query_universe` | Every instrument matching a filter (country, exchanges, type, sector, market-cap band, index membership, metrics), 500 rows per page with `next_offset` for the rest. Use it for complete listings such as all NSE stocks. `index_key` takes an index's name as written (`S&P 500`, `Nasdaq 100`, `Dow Jones`, `Nifty 50`) or its catalog key (`us-sp500`); the answer names the key it took, and a name that fits several indexes is refused with the candidates. | Read, core |
 | `market_get_quote` | Latest quote for one symbol: price, change, change percent, day range, volume, currency, exchange time and the feed's delay. | Read, core |
 | `market_get_quotes` | Latest quotes for up to 300 symbols in one call. | Read, core |
 | `market_get_candles` | OHLCV candles for a symbol, oldest first. Daily and coarser bars carry `date`, their trading day at the exchange; weekly, monthly and quarterly answers have one bar per period and say in `last_bar_partial` whether the last one is still running; `adjust: "splits"` gives price-only bars. | Read, core |

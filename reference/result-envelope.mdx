@@ -51,10 +51,18 @@ Every tool returns this object as `structuredContent` and as JSON text. Tools de
   Notes about the result, such as a convergence warning.
 </ResponseField>
 <ResponseField name="error" type="object">
-  Present when `status` is `error`: `code`, `message`, optional `hint` and `details`. See [errors](/reference/errors).
+  Present when `status` is `error`. See [errors](/reference/errors).
+  <Expandable title="error">
+    <ResponseField name="code" type="string">A stable code to branch on.</ResponseField>
+    <ResponseField name="message" type="string">What happened.</ResponseField>
+    <ResponseField name="retryable" type="boolean">Whether sending the same call again can succeed (the service was slow, busy or down). `false` means the call itself must change.</ResponseField>
+    <ResponseField name="retry_after_ms" type="integer">How long to wait before sending it again, when that is known.</ResponseField>
+    <ResponseField name="hint" type="string">What to do about it.</ResponseField>
+    <ResponseField name="details" type="object">Machine-readable specifics, such as the unknown arguments of a refused call and the tool's `signature`.</ResponseField>
+  </Expandable>
 </ResponseField>
 <ResponseField name="meta" type="object">
-  Optional context such as `source`, `as_of` and `units`.
+  Optional context such as `source`, `as_of` and `units`, plus `request_id` (quote it when you contact support about a call), `timing` in milliseconds and, for an engine or a data tool, a `manifest` of what was computed or fetched.
 </ResponseField>
 
 ## Blocks

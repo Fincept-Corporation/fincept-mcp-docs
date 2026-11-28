@@ -1,6 +1,6 @@
 ---
 title: "Discovery tools"
-description: "The tools that search the catalog, describe a tool, call any tool and read stored results."
+description: "The tools that search the catalog, describe a tool, call any tool, run a tool as a background job and read stored results."
 icon: "compass"
 ---
 
@@ -8,21 +8,27 @@ These tools are always listed. All are free.
 
 ## fincept_search_tools
 
-Finds tools by what they do. Returns `matches` with each tool's `name`, `signature`, `effect`, `toolset` and `summary`, plus the list of `toolsets`.
+Finds tools by what they do. Returns `matches` with each tool's `name`, `signature`, `effect`, `toolset` and `summary`, the `total` number of matches, `next_offset` for the next page, and the list of `toolsets`. When more matches exist than the page shows, `more_in` names the tool families that hold them.
 
 <ParamField body="query" type="string" required>
   Plain words, for example `insider trades`, `arima forecast`, `cointegration test`.
 </ParamField>
 <ParamField body="toolset" type="string">
-  Search one toolset only.
+  Search one toolset and the toolsets under it (`pricing` covers `pricing_options`, `pricing_bonds` ...).
+</ParamField>
+<ParamField body="match" type="string" default="subtree">
+  `exact` searches the named toolset alone.
 </ParamField>
 <ParamField body="limit" type="integer" default="8">
   Matches to return, 1 to 25.
 </ParamField>
+<ParamField body="offset" type="integer" default="0">
+  Matches to skip: the `next_offset` of the previous search.
+</ParamField>
 
 ## fincept_describe_tool
 
-Returns one tool's full description and JSON input schema.
+Returns one tool's full description and JSON input schema, its one-line signature and, when one is known, an `example` call the schema accepts. A name the catalog does not have answers `not_found` with the closest tool names.
 
 <ParamField body="name" type="string" required>
   Tool name, for example `market_get_options_chain`.
@@ -30,13 +36,57 @@ Returns one tool's full description and JSON input schema.
 
 ## fincept_call_tool
 
-Runs any tool by name, listed or not. Use it from clients that call only listed tools; other clients can call the tool directly.
+Runs any tool by name, listed or not. Use it from clients that call only listed tools; other clients can call the tool directly. A name the catalog does not have answers `not_found` with the closest tool names.
 
 <ParamField body="name" type="string" required>
   Tool name.
 </ParamField>
 <ParamField body="arguments" type="object">
   The tool's arguments.
+</ParamField>
+
+The tool's arguments are checked against its own schema exactly as in a direct call.
+
+## Background jobs
+
+For a call that may run longer than your client waits (a backtest, an optimisation, a large forecast or screen). A job runs the tool exactly as a direct call would: same arguments, plan, credits and result. At most four jobs run at once per account; a job and its result are kept for a day.
+
+### fincept_start_job
+
+Starts a tool in the background and returns its `job_id` at once.
+
+<ParamField body="tool" type="string" required>
+  The tool to run, by name.
+</ParamField>
+<ParamField body="arguments" type="object">
+  The tool's arguments, as for a direct call.
+</ParamField>
+
+### fincept_job_status
+
+Returns the job's state. While it runs: `running` with the elapsed time. Once it finished: the tool's own [result envelope](/reference/result-envelope), with the job in `meta.job`. A job that was cancelled, or that stopped because the server restarted, answers an error that says whether to start it again.
+
+<ParamField body="job_id" type="string" required>
+  The id `fincept_start_job` returned.
+</ParamField>
+<ParamField body="wait_seconds" type="integer" default="0">
+  Wait up to this long (0 to 25) for the job to finish, so one call often returns the result.
+</ParamField>
+
+### fincept_cancel_job
+
+Stops a running job and returns its state. A tool that changes something may already have done part of its work: read the current state before acting again.
+
+<ParamField body="job_id" type="string" required>
+  The job to stop.
+</ParamField>
+
+### fincept_list_jobs
+
+Lists the account's jobs of the last day, newest first: `job_id`, `tool`, `status`, `started_at`, `finished_at`.
+
+<ParamField body="limit" type="integer" default="20">
+  Jobs to return, 1 to 50.
 </ParamField>
 
 ## fincept_read_result

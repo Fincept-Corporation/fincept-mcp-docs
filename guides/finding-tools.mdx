@@ -12,6 +12,7 @@ Fincept MCP has hundreds of tools. Listing all of them would fill your agent's c
 - **Discovery tools**: `fincept_search_tools`, `fincept_describe_tool`, `fincept_call_tool`.
 - **Engine catalogs**: `stats_catalog`, `forecast_catalog`, `alloc_catalog`, `pfopt_catalog`, `quant_catalog`, `vol_catalog`, `panel_catalog`, `tsforecast_catalog`, `ta_catalog`, `changepoint_catalog`, `regime_catalog`, `copula_catalog`, `mpo_catalog`, `pflab_catalog`, `pricing_catalog`, `scan_catalog` and `perf_catalog` list each engine's modules and tools.
 - **`fincept_read_result`**: pages through large results. See [results](/guides/results).
+- **Job tools**: `fincept_start_job`, `fincept_job_status`, `fincept_cancel_job`, `fincept_list_jobs` run any tool in the background. See [long calls](#long-calls).
 
 ## How the agent finds the rest
 
@@ -42,6 +43,16 @@ Fincept MCP has hundreds of tools. Listing all of them would fill your agent's c
 <Tip>
   Agents follow this pattern on their own; the server's instructions tell them to. Naming the area in your prompt ("using Fincept's filings tools...") speeds it up.
 </Tip>
+
+## When a call is refused
+
+Arguments are strict: a name the tool does not take is refused before anything runs, never ignored, so a misspelt assumption cannot silently fall back to a default. The refusal carries what the agent needs to correct itself in one step: the nearest name, the names that place takes, and the tool's one-line signature (see [errors](/reference/errors#envelope-errors)).
+
+A few spellings whose meaning is not in doubt are read as the name the tool takes: `ticker` for `symbol`, `query` and `q` for each other, one `symbol` for `symbols`, `markets` for `market`, and an option written in another case (`1D` for `1d`).
+
+## Long calls
+
+A call that may outlast your client's wait can run as a background job: `fincept_start_job` returns a `job_id` at once and `fincept_job_status` returns the tool's own result when it has finished. See [background jobs](/reference/gateway-tools#background-jobs).
 
 ## List whole toolsets
 

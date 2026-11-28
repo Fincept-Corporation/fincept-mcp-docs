@@ -13,4 +13,6 @@ Toolset `scan_fundamentals`: 4 tools.
 | `scan_dividends` | Returns a company's dividend payments, newest first (amount per share, ex, record and payment dates, kind), with the recent yield, the TTM payout ratio and dividends paid. |  |
 | `scan_segments` | Returns a company's annual revenue by business line and by country or region, newest year first. |  |
 
+An instrument with no fundamentals at all (an index, a currency pair, a crypto asset, a fund) answers `not_found`. A company with nothing of the kind asked (no analyst estimates, no dividend ever paid, no segment breakdown) answers `ok` with an empty list and a summary that says so. Each tool reads one company per call and counts toward the account's hourly share of per-symbol requests; for many companies, read the fields as `columns` of one `scan_run`.
+
 Inputs, limits and outputs are described in [Fincept Scanner](/guides/fincept-scanner). Full schemas: `fincept_describe_tool`.
